@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeVault - Secure User Registration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus, input[type="email"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        .success {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .security-info {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        .security-info h3 {
+            margin-top: 0;
+            color: #27ae60;
+        }
+        .tab-navigation {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #7f8c8d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+        }
+        .tab-btn:hover {
+            color: #3498db;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SafeVault</h1>
+        
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="showTab('register')">Register</button>
+            <button class="tab-btn" onclick="showTab('login')">Login</button>
+        </div>
+
+        <!-- Registration Form -->
+        <div id="registerTab" class="tab-content active">
+            <h2>Create New Account</h2>
+            <form id="registerForm" action="/api/users" method="post">
+                <div class="form-group">
+                    <label for="regUsername">Username:</label>
+                    <input type="text" id="regUsername" name="username" required 
+                           pattern="^[a-zA-Z0-9_-]{3,50}$" 
+                           title="Username must be 3-50 characters and contain only letters, numbers, underscores, and hyphens">
+                    <div class="error" id="regUsernameError"></div>
+                    <div class="success" id="regUsernameSuccess"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Email:</label>
+                    <input type="email" id="regEmail" name="email" required 
+                           pattern="^[a-zA-Z0-9._%\\+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+                           title="Please enter a valid email address (no consecutive dots)">
+                    <div class="error" id="regEmailError"></div>
+                    <div class="success" id="regEmailSuccess"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Password:</label>
+                    <input type="password" id="regPassword" name="password" required 
+                           title="Password must be at least 8 characters with uppercase, lowercase, digit, and special character">
+                    <div class="error" id="regPasswordError"></div>
+                    <div class="success" id="regPasswordSuccess"></div>
+                </div>
+
+                <button type="submit" id="registerBtn">Create Account</button>
+            </form>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginTab" class="tab-content">
+            <h2>Login to Your Account</h2>
+            <form id="loginForm" action="/api/auth/login" method="post">
+                <div class="form-group">
+                    <label for="loginUsername">Username:</label>
+                    <input type="text" id="loginUsername" name="username" required>
+                    <div class="error" id="loginUsernameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password:</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                    <div class="error" id="loginPasswordError"></div>
+                </div>
+
+                <button type="submit" id="loginBtn">Login</button>
+            </form>
+        </div>
+
+        <div class="security-info">
+            <h3>🔒 Security Features</h3>
+            <ul>
+                <li>Input validation prevents SQL injection attacks</li>
+                <li>XSS protection removes malicious scripts</li>
+                <li>Character sanitization blocks dangerous inputs</li>
+                <li>Server-side validation ensures data integrity</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab functionality
+            window.showTab = function(tabName) {
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Remove active class from all tab buttons
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Show selected tab content
+                document.getElementById(tabName + 'Tab').classList.add('active');
+                
+                // Add active class to clicked button
+                event.target.classList.add('active');
+            };
+
+            // Registration form elements
+            const registerForm = document.getElementById('registerForm');
+            const regUsernameInput = document.getElementById('regUsername');
+            const regEmailInput = document.getElementById('regEmail');
+            const regPasswordInput = document.getElementById('regPassword');
+            const registerBtn = document.getElementById('registerBtn');
+
+            // Login form elements
+            const loginForm = document.getElementById('loginForm');
+            const loginUsernameInput = document.getElementById('loginUsername');
+            const loginPasswordInput = document.getElementById('loginPassword');
+            const loginBtn = document.getElementById('loginBtn');
+
+            // Real-time validation for registration
+            regUsernameInput.addEventListener('input', () => validateRegUsername());
+            regEmailInput.addEventListener('input', () => validateRegEmail());
+            regPasswordInput.addEventListener('input', () => validateRegPassword());
+
+            function validateRegUsername() {
+                const username = regUsernameInput.value;
+                const errorDiv = document.getElementById('regUsernameError');
+                const successDiv = document.getElementById('regUsernameSuccess');
+                
+                return validateUsername(username, errorDiv, successDiv);
+            }
+
+            function validateRegEmail() {
+                const email = regEmailInput.value;
+                const errorDiv = document.getElementById('regEmailError');
+                const successDiv = document.getElementById('regEmailSuccess');
+                
+                return validateEmail(email, errorDiv, successDiv);
+            }
+
+            function validateRegPassword() {
+                const password = regPasswordInput.value;
+                const errorDiv = document.getElementById('regPasswordError');
+                const successDiv = document.getElementById('regPasswordSuccess');
+                
+                // Clear previous messages
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+
+                if (password.length === 0) {
+                    return false;
+                }
+
+                // Check for malicious patterns
+                const maliciousPatterns = [
+                    /<script/i,
+                    /javascript:/i,
+                    /on\w+\s*=/i,
+                    /['"]\s*;\s*drop/i,
+                    /union\s+select/i,
+                    /or\s+1\s*=\s*1/i,
+                    /--/,
+                    /\/\*/,
+                    /\*\//
+                ];
+
+                for (let pattern of maliciousPatterns) {
+                    if (pattern.test(password)) {
+                        errorDiv.textContent = 'Password contains potentially malicious content';
+                        errorDiv.style.display = 'block';
+                        return false;
+                    }
+                }
+
+                // Check password strength
+                if (password.length < 8) {
+                    errorDiv.textContent = 'Password must be at least 8 characters long';
+                    errorDiv.style.display = 'block';
+                    return false;
+                }
+
+                const hasUpper = /[A-Z]/.test(password);
+                const hasLower = /[a-z]/.test(password);
+                const hasDigit = /\d/.test(password);
+                const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+                if (!hasUpper || !hasLower || !hasDigit || !hasSpecial) {
+                    errorDiv.textContent = 'Password must contain uppercase, lowercase, digit, and special character';
+                    errorDiv.style.display = 'block';
+                    return false;
+                }
+
+                successDiv.textContent = 'Password is strong';
+                successDiv.style.display = 'block';
+                return true;
+            }
+
+            function validateUsername(username, errorDiv, successDiv) {
+                // Clear previous messages
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+
+                if (username.length === 0) {
+                    return false;
+                }
+
+                // Check for malicious patterns
+                const maliciousPatterns = [
+                    /<script/i,
+                    /javascript:/i,
+                    /on\w+\s*=/i,
+                    /['"]\s*;\s*drop/i,
+                    /union\s+select/i,
+                    /or\s+1\s*=\s*1/i,
+                    /--/,
+                    /\/\*/,
+                    /\*\//
+                ];
+
+                for (let pattern of maliciousPatterns) {
+                    if (pattern.test(username)) {
+                        errorDiv.textContent = 'Username contains potentially malicious content';
+                        errorDiv.style.display = 'block';
+                        return false;
+                    }
+                }
+
+                // Check format
+                const usernamePattern = /^[a-zA-Z0-9_-]{3,50}$/;
+                if (!usernamePattern.test(username)) {
+                    errorDiv.textContent = 'Username must be 3-50 characters and contain only letters, numbers, underscores, and hyphens';
+                    errorDiv.style.display = 'block';
+                    return false;
+                } else {
+                    successDiv.textContent = 'Username is valid';
+                    successDiv.style.display = 'block';
+                    return true;
+                }
+            }
+
+            function validateEmail(email, errorDiv, successDiv) {
+                // Clear previous messages
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+
+                if (email.length === 0) {
+                    return false;
+                }
+
+                // Check for malicious patterns
+                const maliciousPatterns = [
+                    /<script/i,
+                    /javascript:/i,
+                    /on\w+\s*=/i,
+                    /['"]\s*;\s*drop/i,
+                    /union\s+select/i,
+                    /or\s+1\s*=\s*1/i,
+                    /--/,
+                    /\/\*/,
+                    /\*\//
+                ];
+
+                for (let pattern of maliciousPatterns) {
+                    if (pattern.test(email)) {
+                        errorDiv.textContent = 'Email contains potentially malicious content';
+                        errorDiv.style.display = 'block';
+                        return false;
+                    }
+                }
+
+                // Check format with validation
+                const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                
+                // Additional checks for common invalid patterns
+                if (email.includes('..') || email.startsWith('.') || email.endsWith('.') || 
+                    email.includes('@.') || email.includes('.@') || email.startsWith('@') || 
+                    email.endsWith('@') || (email.split('@').length - 1) !== 1) {
+                    errorDiv.textContent = 'Please enter a valid email address';
+                    errorDiv.style.display = 'block';
+                    return false;
+                } else if (!emailPattern.test(email)) {
+                    errorDiv.textContent = 'Please enter a valid email address';
+                    errorDiv.style.display = 'block';
+                    return false;
+                } else {
+                    successDiv.textContent = 'Email is valid';
+                    successDiv.style.display = 'block';
+                    return true;
+                }
+            }
+
+            // Registration form submission
+            registerForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const username = regUsernameInput.value.trim();
+                const email = regEmailInput.value.trim();
+                const password = regPasswordInput.value;
+
+                // Final validation
+                if (!validateRegUsername() || !validateRegEmail() || !validateRegPassword()) {
+                    return;
+                }
+
+                registerBtn.disabled = true;
+                registerBtn.textContent = 'Creating Account...';
+
+                try {
+                    const response = await fetch('http://localhost:5000/api/users', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            email: email,
+                            password: password
+                        })
+                    });
+
+                    if (response.ok) {
+                        const user = await response.json();
+                        alert(`Account created successfully! User ID: ${user.userId}`);
+                        registerForm.reset();
+                        // Clear all messages
+                        document.querySelectorAll('#registerTab .error, #registerTab .success').forEach(el => {
+                            el.style.display = 'none';
+                        });
+                        // Switch to login tab
+                        showTab('login');
+                    } else {
+                        const error = await response.json();
+                        alert(`Error: ${error.message || 'Failed to create account'}`);
+                    }
+                } catch (error) {
+                    alert('Network error. Please try again.');
+                } finally {
+                    registerBtn.disabled = false;
+                    registerBtn.textContent = 'Create Account';
+                }
+            });
+
+            // Login form submission
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const username = loginUsernameInput.value.trim();
+                const password = loginPasswordInput.value;
+
+                if (!username || !password) {
+                    alert('Please enter both username and password');
+                    return;
+                }
+
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Logging in...';
+
+                try {
+                    const response = await fetch('http://localhost:5000/api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        alert(`Login successful! Welcome ${result.username}`);
+                        loginForm.reset();
+                        // Clear error messages
+                        document.querySelectorAll('#loginTab .error').forEach(el => {
+                            el.style.display = 'none';
+                        });
+                    } else {
+                        alert(`Login failed: ${result.message}`);
+                        if (result.isLocked) {
+                            alert(`Account is locked. ${result.message}`);
+                        } else if (result.remainingAttempts > 0) {
+                            alert(`Remaining attempts: ${result.remainingAttempts}`);
+                        }
+                    }
+                } catch (error) {
+                    alert('Network error. Please try again.');
+                } finally {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Login';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
